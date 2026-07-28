@@ -1214,10 +1214,26 @@ JIM_EXPORT int Jim_StringToWide(const char *str, jim_wide *widePtr, int base);
 JIM_EXPORT int Jim_IsBigEndian(void);
 
 /**
+ * Embedder hook, consulted at every Jim_CheckSignal() site: after each
+ * command dispatch and at each loop iteration boundary.  An embedder may
+ * define JimHook_CheckSignal(i) in jim-config.h to run its own code at
+ * these points (e.g. cooperative background servicing on bare-metal
+ * targets, where a script must not starve the rest of the system).
+ *
+ * The hook must evaluate to a non-zero value; it runs before the signal
+ * test so that a signal it raises is seen by the same check.  The default
+ * expands to the constant 1, which the compiler folds away, so builds
+ * that do not define the hook pay nothing.
+ */
+#ifndef JimHook_CheckSignal
+#define JimHook_CheckSignal(i) 1
+#endif
+
+/**
  * Returns 1 if a signal has been received while
  * in a catch -signal {} clause.
  */
-#define Jim_CheckSignal(i) ((i)->signal_level && (i)->sigmask)
+#define Jim_CheckSignal(i) (JimHook_CheckSignal(i) && (i)->signal_level && (i)->sigmask)
 /** Mark the supplied signal mask as ignored by the signal handler layer. */
 JIM_EXPORT void Jim_SignalSetIgnored(jim_wide mask);
 

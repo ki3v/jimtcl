@@ -622,8 +622,12 @@ static int JimELVwaitCommand(Jim_Interp *interp, int argc, Jim_Obj *const *argv)
             Jim_CheckSignal(interp)) {
             break;
         }
-        if (scriptObjPtr) {
-            /* Stop the loop if a provided script returns BREAK or ERR */
+        if (scriptObjPtr && rc > 0) {
+            /* Per the docs, the script is evaluated after each event, so skip
+             * it when the wait returned without processing any (rc == 0), e.g.
+             * an imprecise sleep waking just before a timer is due - otherwise
+             * script evaluations outpace events by a platform-dependent ratio.
+             * Stop the loop if the script returns BREAK or ERR. */
             int retval = Jim_EvalObj(interp, scriptObjPtr);
             if (retval == JIM_ERR || retval == JIM_BREAK) {
                 if (retval == JIM_ERR) {

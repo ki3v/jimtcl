@@ -3861,6 +3861,17 @@ static ScriptObj *JimGetScript(Jim_Interp *interp, Jim_Obj *objPtr)
     return (ScriptObj *)Jim_GetIntRepPtr(objPtr);
 }
 
+int Jim_PreparseScript(Jim_Interp *interp, Jim_Obj *objPtr)
+{
+    ScriptObj *script = JimGetScript(interp, objPtr);
+
+    if (JimParseCheckMissing(interp, script->missing) == JIM_ERR) {
+        JimSetErrorStack(interp, script);
+        return JIM_ERR;
+    }
+    return JIM_OK;
+}
+
 /* -----------------------------------------------------------------------------
  * Commands
  * ---------------------------------------------------------------------------*/
@@ -10091,6 +10102,11 @@ static struct ExprTree *JimGetExpression(Jim_Interp *interp, Jim_Obj *objPtr)
         }
     }
     return (struct ExprTree *) Jim_GetIntRepPtr(objPtr);
+}
+
+int Jim_PreparseExpr(Jim_Interp *interp, Jim_Obj *objPtr)
+{
+    return JimGetExpression(interp, objPtr) ? JIM_OK : JIM_ERR;
 }
 
 #ifdef JIM_OPTIMIZATION

@@ -1141,6 +1141,33 @@ JIM_EXPORT int Jim_ScriptIsComplete(Jim_Interp *interp,
         Jim_Obj *scriptObj, char *stateCharPtr);
 
 /**
+ * Parse objPtr as a script and attach the parsed internal representation,
+ * without evaluating anything.  Returns JIM_ERR (with an error message in
+ * the interp result) if the script has a parse error.
+ *
+ * An embedder that holds long-lived script objects (event handlers,
+ * callbacks) can use this at load time so that parse errors surface at
+ * load rather than at first evaluation, and so that no evaluation path
+ * ever pays the parse cost.  The attached representation is the same one
+ * Jim_EvalObj() attaches and reuses.
+ */
+JIM_EXPORT int Jim_PreparseScript(Jim_Interp *interp, Jim_Obj *objPtr);
+
+/**
+ * Parse objPtr as an expression and attach the parsed expression tree,
+ * without evaluating it.  Returns JIM_ERR (with an error message in the
+ * interp result) on a parse error.  The load-time counterpart of
+ * Jim_EvalExpression()/Jim_GetBoolFromExpr(), as Jim_PreparseScript() is
+ * of Jim_EvalObj().
+ *
+ * Note that a Jim_Obj holds ONE internal representation: an object used
+ * both as a script and as an expression re-parses on each alternation,
+ * so an embedder should keep script uses and expression uses in separate
+ * objects to keep both representations cached.
+ */
+JIM_EXPORT int Jim_PreparseExpr(Jim_Interp *interp, Jim_Obj *objPtr);
+
+/**
  * Find a matching name in the array of the given length.
  *
  * NULL entries are ignored.
